@@ -4,7 +4,7 @@
 
 - `common/rules.md` … 全キャラ共通のルール（必須確認、事実を足さない、比喩の使い方、禁止事項、料金の扱い、法務）
 - `characters/` … キャラごとの設定シート。1キャラ1ファイル。`_template.md` が空の型
-- `modes/` … 用途ごとの手順。`free_reading.md`＝無料鑑定、`honkantei.md`＝本鑑定、`line_reply.md`＝LINE返信（受付から購入・ヒアリング・途中の一言まで）
+- `modes/` … 用途ごとの手順。`free_reading.md`＝無料鑑定、`honkantei.md`＝本鑑定、`line_reply.md`＝LINE返信（受付から購入・ヒアリング・途中の一言まで）、`sns_reply.md`＝SNS投稿へのコメント返信
 - `dist/` … 上の3つをつなげた、貼り付け用のプロンプト（自動で作るので直接直さない）
 - `knowhow.md` … ユーザーが集めた占い集客のノウハウの要点（プロンプトの土台）
 - `tools/kyusei.py` … 九星気学の計算（本命星・月命星・年の巡り）。`python3 uranai/tools/kyusei.py 1967-09-13 2026 2027`

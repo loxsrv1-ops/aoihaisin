@@ -3,7 +3,7 @@
 
   python3 uranai/tools/check.py --mode honkantei --char tsuruha 下書き.txt
   python3 uranai/tools/check.py --mode honkantei --char tsuruha --free 無料鑑定.txt 下書き.txt
-  （--mode は free / honkantei / line。ファイルを省くと標準入力から読む）
+  （--mode は free / honkantei / line / sns。ファイルを省くと標準入力から読む）
 
 ・「」の中（本人の言葉の引用）は調べない
 ・出た箇所が全部まちがいとは限らない。一つずつ見て、書かれていない理由・断定・たとえなら直す
@@ -28,6 +28,7 @@ BANNED = {
     "honkantei": ["結論から、お伝えします", "この問いに、お答えします", r"(^|。)\s*では、", r"(^|。)\s*ここからは"],
     "free": ["お待たせ致しました", "初穂料", "シート"],
     "line": ["シート", "初穂料"],
+    "sns": ["どうでしょう", "合っていますか", "お伝えします", "お聞きしたいこと", "視させていただきました", "もうすぐ", "の音"],
 }
 # 多用しやすい言葉（4回以上で知らせる）
 OVERUSE = ["一人で", "大切に", "丁寧に", "静かに", "少しずつ", "これまで", "これから"]
@@ -105,7 +106,7 @@ def check_against_free(free_text, body):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["free", "honkantei", "line"], required=True)
+    ap.add_argument("--mode", choices=["free", "honkantei", "line", "sns"], required=True)
     ap.add_argument("--char", default="")
     ap.add_argument("--free", help="本鑑定のとき、対応する無料鑑定文のファイル（問い・引っかかり・時期の種の対応を見る）")
     ap.add_argument("file", nargs="?")
@@ -169,6 +170,10 @@ def main():
 
     chars = len(text.replace("\n", ""))
     print(f"文字数：{chars}字（参考。文字数を満たすために中身を足さない）")
+    if a.mode == "sns":
+        n_lines = len([l for l in lines if l.strip()])
+        if n_lines != 4:
+            hits.insert(0, f"     ［行数］{n_lines}行。SNSのコメント返信は4行の型")
     if a.mode == "honkantei" and (chars < 5500 or chars > 10000):
         hits.insert(0, f"     ［文字数］{chars}字。本鑑定の目安は7,000字前後（5,500字未満か10,000字超なので見直す。足すより、抜けている要素がないかを確かめる）")
     if hits:
