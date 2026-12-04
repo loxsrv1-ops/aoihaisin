@@ -6,6 +6,9 @@
 できるもの（キャラごと）:
   dist/<キャラ>_<用途>.md  … 用途を1つだけ入れたもの
   dist/<キャラ>_all.md     … 全部の用途を入れたもの（1つのチャットで全部やるとき用）
+
+キャラ共通版（キャラ設定を入れず、別に渡したキャラ設定と一緒に使う）:
+  dist/common_<用途>.md / dist/common_all.md
 """
 import re
 from pathlib import Path
@@ -28,6 +31,16 @@ def main():
     modes = [(p.stem, read(p)) for p in sorted((ROOT / "modes").glob("*.md"))]
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
+
+    # キャラ共通版：キャラ設定の代わりに「キャラ設定の使い方」を入れる
+    slot = read(ROOT / "common" / "char_slot.md")
+    generic = {f"common_{stem}.md": (title_of(text), [text]) for stem, text in modes}
+    generic["common_all.md"] = ("全用途", [text for _, text in modes])
+    for filename, (label, mode_texts) in generic.items():
+        body = SEP.join([f"# {label} プロンプト（キャラ共通版）", slot, common, *mode_texts])
+        out = dist / filename
+        out.write_text(body + "\n", encoding="utf-8")
+        print(out.relative_to(ROOT.parent))
 
     for char_path in sorted((ROOT / "characters").glob("*.md")):
         if char_path.name.startswith("_"):

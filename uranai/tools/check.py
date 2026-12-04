@@ -3,6 +3,7 @@
 
   python3 uranai/tools/check.py --mode honkantei --char tsuruha 下書き.txt
   python3 uranai/tools/check.py --mode honkantei --char tsuruha --free 無料鑑定.txt 下書き.txt
+  python3 uranai/tools/check.py --mode free --tatoe 柱,土台,足場 下書き.txt   （キャラのファイルがないとき）
   （--mode は free / honkantei / line / sns。ファイルを省くと標準入力から読む）
 
 ・「」の中（本人の言葉の引用）は調べない
@@ -26,12 +27,14 @@ CONFUSING = ["依頼", "お申し込み", "申込"]
 # 用途ごとの禁止の決まり文句
 BANNED = {
     "honkantei": ["結論から、お伝えします", "この問いに、お答えします", r"(^|。)\s*では、", r"(^|。)\s*ここからは"],
-    "free": ["お待たせ致しました", "初穂料", "シート"],
+    "free": ["お待たせ致しました", "初穂料", "シート", "結論から、?お伝えします", "結論からお答えします", "この問いに、お答えします"],
     "line": ["シート", "初穂料"],
     "sns": ["どうでしょう", "合っていますか", "お伝えします", "お聞きしたいこと", "視させていただきました", "もうすぐ", "の音"],
 }
 # 多用しやすい言葉（4回以上で知らせる）
-OVERUSE = ["一人で", "大切に", "丁寧に", "静かに", "少しずつ", "これまで", "これから"]
+OVERUSE = ["一人で", "大切に", "丁寧に", "静かに", "少しずつ", "これまで", "これから", "形に視えます"]
+# 性格の言い切り（「〜な方です」）。比喩の言い直し（「つまり、〜方です」）は除く
+LABEL = re.compile(r"[るたいなうぬずぶむつすくぐ]方です[。]?$")  # 「進み方です」「やり方です」は拾わない
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿]")
 
 
@@ -108,6 +111,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["free", "honkantei", "line", "sns"], required=True)
     ap.add_argument("--char", default="")
+    ap.add_argument("--tatoe", default="", help="キャラのファイルがないとき、使わないたとえの語を「,」区切りで渡す")
     ap.add_argument("--free", help="本鑑定のとき、対応する無料鑑定文のファイル（問い・引っかかり・時期の種の対応を見る）")
     ap.add_argument("file", nargs="?")
     a = ap.parse_args()
@@ -119,6 +123,7 @@ def main():
         hits.append(f"{n:>4}行目［{kind}］「{word}」: {line.strip()[:60]}")
 
     metaphors = char_metaphors(a.char) if a.char else []
+    metaphors += [w.strip() for w in re.split(r"[、,／/]", a.tatoe) if w.strip()]
     for i, raw in enumerate(lines, 1):
         line = strip_quotes(raw)
         for p in REASON:
@@ -136,6 +141,8 @@ def main():
         for w in metaphors:
             if w in line:
                 add(i, "比喩の軸以外のたとえ？", w, raw)
+        if a.mode in ("free", "honkantei") and LABEL.search(line.strip()) and not line.strip().startswith("つまり"):
+            add(i, "性格の言い切り？（状況に結びついた気持ち・クセの書き方に）", "方です", raw)
         if a.mode in ("free", "honkantei") and EMOJI.search(line):
             add(i, "鑑定文に絵文字", EMOJI.search(line).group(0), raw)
 
